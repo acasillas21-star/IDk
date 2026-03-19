@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chat with AI Animals</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #e0f7fa;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+
+    #animalSelector {
+      margin-bottom: 20px;
+      padding: 10px;
+      font-size: 16px;
+    }
+
+    #chatBox {
+      width: 100%;
+      max-width: 500px;
+      height: 400px;
+      border: 2px solid #00796b;
+      padding: 10px;
+      overflow-y: scroll;
+      background-color: #ffffff;
+      margin-bottom: 10px;
+      border-radius: 8px;
+    }
+
+    #userInput {
+      width: 100%;
+      max-width: 500px;
+      display: flex;
+    }
+
+    #userInput input {
+      flex: 1;
+      padding: 10px;
+      font-size: 16px;
+    }
+
+    #userInput button {
+      padding: 10px 20px;
+      font-size: 16px;
+      background-color: #00796b;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    .message {
+      margin: 5px 0;
+    }
+
+    .user {
+      text-align: right;
+      color: #004d40;
+    }
+
+    .animal {
+      text-align: left;
+      color: #00796b;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>Chat with AI Animals</h1>
+
+<select id="animalSelector">
+  <option value="tiger">Tiger 🐅</option>
+  <option value="dolphin">Dolphin 🐬</option>
+  <option value="owl">Owl 🦉</option>
+  <option value="dog">Dog 🐶</option>
+  <option value="cat">Cat 🐱</option>
+  <option value="fox">Fox 🦊</option>
+</select>
+
+<div id="chatBox"></div>
+
+<div id="userInput">
+  <input type="text" id="messageInput" placeholder="Say something...">
+  <button onclick="sendMessage()">Send</button>
+</div>
+
+<script>
+  const chatBox = document.getElementById('chatBox');
+  const animalSelector = document.getElementById('animalSelector');
+
+  const personalities = {
+    tiger: "strong and protective",
+    dolphin: "playful and cheerful",
+    owl: "wise and calm",
+    dog: "loyal and supportive",
+    cat: "chill but secretly caring",
+    fox: "clever and curious"
+  };
+
+  function addMessage(text, sender) {
+    const msg = document.createElement('div');
+    msg.className = 'message ' + sender;
+    msg.textContent = text;
+    chatBox.appendChild(msg);
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+
+  async function sendMessage() {
+    const input = document.getElementById('messageInput');
+    const userMessage = input.value.trim();
+    if (!userMessage) return;
+
+    addMessage(userMessage, 'user');
+    input.value = '';
+
+    const animal = animalSelector.value;
+
+    try {
+      const response = await fetch('http://localhost:3000/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: userMessage, animal })
+      });
+
+      const data = await response.json();
+      addMessage(data.reply, 'animal');
+
+    } catch (err) {
+      addMessage("Hey! How are you doing today?", 'animal');
+
+      addMessage("Im sorry", 'animal')
+    }
+  }
+
+  // Press Enter to send
+  document.getElementById('messageInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') sendMessage();
+  });
+</script>
+
+</body>
+</html>
